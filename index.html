@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f4ef">
+    <meta name="description" content="Web ôn JLPT N3 theo đúng phần đã học: Kanji, từ vựng, ngữ pháp và đọc hiểu.">
+    <title>ことば | Ôn tiếng Nhật</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%232d5146'/%3E%3Ctext x='50' y='68' font-size='58' text-anchor='middle' fill='white' font-family='sans-serif'%3E語%3C/text%3E%3C/svg%3E">
+    <link rel="stylesheet" href="styles.css">
+    <script src="questions.js" defer></script>
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="ことば — trang chủ">
+        <span class="brand-mark" aria-hidden="true">語</span>
+        <span class="brand-name">ことば<span>NHẬT NGỮ MỖI NGÀY</span></span>
+      </a>
+      <div class="topbar-note"><span class="status-dot"></span> Ôn đúng phần đã học</div>
+    </header>
+
+    <main id="app" class="page-shell">
+      <section id="home-screen" class="home-screen">
+        <div class="hero">
+          <div class="hero-copy">
+            <p class="eyebrow"><span class="eyebrow-line"></span> LỘ TRÌNH CỦA BẠN · JLPT N3</p>
+            <h1>Học chắc từng chút,<br><em>tiến xa mỗi ngày.</em></h1>
+            <p class="hero-description">Bộ ôn tập được giới hạn theo đúng những gì bạn đã học — không trộn kiến thức chưa tới.</p>
+            <button id="start-exam" class="button button-primary hero-button" type="button">
+              <span>Bắt đầu đề 45 phút</span><span class="button-arrow" aria-hidden="true">↗</span>
+            </button>
+            <p class="hero-caption">40 câu · 4 phần · câu hỏi trộn ngẫu nhiên mỗi lượt</p>
+          </div>
+          <div class="hero-art" aria-hidden="true">
+            <div class="art-sun"></div>
+            <div class="art-kanji">学</div>
+            <div class="art-stamp">一歩ずつ<br><span>MỖI NGÀY</span></div>
+            <div class="art-caption">今日の一歩が、明日の自分をつくる。</div>
+          </div>
+        </div>
+
+        <section class="progress-strip" aria-label="Tiến độ học">
+          <div class="progress-intro">
+            <span class="progress-icon" aria-hidden="true">↗</span>
+            <div><strong>Nhịp học của bạn</strong><span id="progress-caption">Bắt đầu một lượt để ghi lại tiến độ nhé.</span></div>
+          </div>
+          <div class="progress-stat"><strong id="stat-sessions">0</strong><span>lượt hoàn thành</span></div>
+          <div class="progress-stat"><strong id="stat-best">—</strong><span>điểm đề cao nhất</span></div>
+          <button id="review-wrong" class="text-button" type="button">Ôn câu sai <span aria-hidden="true">→</span></button>
+        </section>
+
+        <section class="practice-section">
+          <div class="section-heading">
+            <div><p class="eyebrow">LUYỆN TẬP CÓ MỤC TIÊU</p><h2>Chọn phần muốn ôn</h2></div>
+            <p>Mỗi lượt gồm câu hỏi mới được chọn ngẫu nhiên.</p>
+          </div>
+          <div class="practice-grid">
+            <button class="practice-card card-kanji" data-section="kanji" type="button">
+              <span class="card-top"><span class="card-icon" aria-hidden="true">漢</span><span class="card-arrow" aria-hidden="true">↗</span></span>
+              <span class="card-title">Kanji</span><span class="card-detail">Soumatome · tuần 1–5</span>
+              <span class="card-progress"><span class="card-range">Khoảng 274 mục</span><span class="card-line"></span></span>
+            </button>
+            <button class="practice-card card-reading" data-section="reading" type="button">
+              <span class="card-top"><span class="card-icon" aria-hidden="true">読</span><span class="card-arrow" aria-hidden="true">↗</span></span>
+              <span class="card-title">Đọc hiểu</span><span class="card-detail">Shinkanzen · đến bài 45</span>
+              <span class="card-progress"><span class="card-range">Văn bản tự biên soạn</span><span class="card-line"></span></span>
+            </button>
+            <button class="practice-card card-vocab" data-section="vocab" type="button">
+              <span class="card-top"><span class="card-icon" aria-hidden="true">語</span><span class="card-arrow" aria-hidden="true">↗</span></span>
+              <span class="card-title">Từ vựng</span><span class="card-detail">Mimi kara · 550 từ đầu</span>
+              <span class="card-progress"><span class="card-range">Đúng giới hạn đã học</span><span class="card-line"></span></span>
+            </button>
+            <button class="practice-card card-grammar" data-section="grammar" type="button">
+              <span class="card-top"><span class="card-icon" aria-hidden="true">文</span><span class="card-arrow" aria-hidden="true">↗</span></span>
+              <span class="card-title">Ngữ pháp</span><span class="card-detail">Mimi kara · cấu trúc 1–54</span>
+              <span class="card-progress"><span class="card-range">Ví dụ có giải thích</span><span class="card-line"></span></span>
+            </button>
+          </div>
+        </section>
+
+        <aside class="scope-note">
+          <span class="scope-mark" aria-hidden="true">✓</span>
+          <p><strong>Đúng phạm vi, không học lan man.</strong> Câu hỏi được biên soạn mới theo các mốc bạn cung cấp. Kết quả và câu sai chỉ lưu trên trình duyệt đang dùng.</p>
+          <span class="scope-label">CÁ NHÂN HÓA</span>
+        </aside>
+      </section>
+
+      <section id="quiz-screen" class="quiz-screen" hidden>
+        <div class="quiz-toolbar">
+          <button id="quit-quiz" class="back-button" type="button"><span aria-hidden="true">←</span> Trang chủ</button>
+          <div id="quiz-mode-label" class="quiz-mode-label"></div>
+          <div id="quiz-timer" class="quiz-timer" aria-live="polite" hidden>45:00</div>
+        </div>
+        <div class="quiz-progress"><div id="quiz-progress-bar"></div></div>
+        <div class="quiz-meta"><span id="question-counter"></span><span id="question-section"></span></div>
+        <article class="question-card">
+          <div id="question-source" class="question-source"></div>
+          <div id="question-passage" class="question-passage" hidden></div>
+          <h1 id="question-prompt" class="question-prompt"></h1>
+          <div id="answer-options" class="answer-options"></div>
+          <div id="answer-feedback" class="answer-feedback" hidden></div>
+        </article>
+        <div class="quiz-footer">
+          <button id="previous-question" class="button button-quiet" type="button">← Câu trước</button>
+          <span id="answered-count" class="answered-count"></span>
+          <button id="next-question" class="button button-primary" type="button">Câu tiếp theo <span aria-hidden="true">→</span></button>
+          <button id="finish-quiz" class="button button-finish" type="button" hidden>Nộp bài</button>
+        </div>
+      </section>
+
+      <section id="result-screen" class="result-screen" hidden>
+        <div class="result-toolbar"><button id="home-from-results" class="back-button" type="button"><span aria-hidden="true">←</span> Trang chủ</button><span id="result-mode-label"></span></div>
+        <div id="result-summary" class="result-summary"></div>
+        <div id="section-results" class="section-results"></div>
+        <div class="review-heading"><div><p class="eyebrow">XEM LẠI BÀI LÀM</p><h2>Đáp án & giải thích</h2></div><span id="review-count"></span></div>
+        <div id="answer-review" class="answer-review"></div>
+        <button id="restart-quiz" class="button button-primary restart-button" type="button">Làm lượt mới <span aria-hidden="true">↗</span></button>
+      </section>
+
+      <div id="app-notice" class="app-notice" role="status" hidden></div>
+    </main>
+
+    <footer class="site-footer"><span>ことば — 日本語を、少しずつ。</span><span>Học theo mốc của bạn · Không cần tài khoản</span></footer>
+  </body>
+</html>
