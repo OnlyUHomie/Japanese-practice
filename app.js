@@ -7,6 +7,7 @@ const SECTIONS = {
 const STORAGE_KEY = "kotoba-study-progress-v1";
 const EXAM_MINUTES = 45;
 const QUESTIONS_PER_SECTION = 10;
+const EXPOSURE_WEIGHTS = [100, 60, 30, 0];
 const FORMAT_LABELS = {
   "kanji-reading": "Đọc cách đọc",
   "kanji-writing": "Chọn chữ viết",
@@ -35,7 +36,7 @@ let session = null;
 let activeLibrary = "kanji";
 
 function freshStats() {
-  return { sessions: 0, bestExam: 0, wrongIds: [] };
+  return { sessions: 0, bestExam: 0, wrongIds: [], exposures: {} };
 }
 
 function readStats() {
@@ -46,7 +47,11 @@ function readStats() {
     return {
       sessions: Number.isInteger(parsed.sessions) ? parsed.sessions : 0,
       bestExam: Number.isFinite(parsed.bestExam) ? parsed.bestExam : 0,
-      wrongIds: Array.isArray(parsed.wrongIds) ? parsed.wrongIds.filter(id => typeof id === "string") : []
+      wrongIds: Array.isArray(parsed.wrongIds) ? parsed.wrongIds.filter(id => typeof id === "string") : [],
+      exposures: parsed.exposures && typeof parsed.exposures === "object" && !Array.isArray(parsed.exposures)
+        ? Object.fromEntries(Object.entries(parsed.exposures)
+          .filter(([id, level]) => typeof id === "string" && Number.isInteger(level) && level >= 0 && level < EXPOSURE_WEIGHTS.length))
+        : {}
     };
   } catch (error) {
     showNotice("Không thể đọc tiến độ đã lưu trên trình duyệt. Bạn vẫn có thể làm bài, nhưng tiến độ mới có thể không được lưu.");
@@ -108,17 +113,65 @@ function questionFormat(question, section) {
   return length > 230 ? "reading-long" : length > 125 ? "reading-medium" : "reading-short";
 }
 
-function balancedSample(questions, section, count) {
+function exposureWeight(question) {
+  return EXPOSURE_WEIGHTS[stats.exposures[question.id] || 0];
+}
+
+function weightedPick(questions) {
+  const totalWeight = questions.reduce((total, question) => total + exposureWeight(question), 0);
+  let target = Math.random() * totalWeight;
+  for (const question of questions) {
+    target -= exposureWeight(question);
+    if (target < 0) return question;
+  }
+  return questions[questions.length - 1];
+}
+
+function weightedBalancedSample(questions, section, count) {
+  const sampleSize = Math.min(count, questions.length);
+  if (!sampleSize) return [];
+
+  if (questions.filter(question => exposureWeight(question) > 0).length < sampleSize) {
+    questions.forEach(question => { delete stats.exposures[question.id]; });
+    saveStats();
+  }
+
   const groups = new Map();
   questions.forEach(question => {
     const format = questionFormat(question, section);
     if (!groups.has(format)) groups.set(format, []);
     groups.get(format).push(question);
   });
-  const formats = shuffle([...groups.keys()]);
-  const selected = formats.slice(0, count).map(format => sample(groups.get(format), 1)[0]);
-  const selectedIds = new Set(selected.map(question => question.id));
-  return shuffle([...selected, ...sample(questions.filter(question => !selectedIds.has(question.id)), count - selected.length)]);
+
+  const selected = [];
+  const selectedIds = new Set();
+  const availableFormats = shuffle([...groups.keys()].filter(format =>
+    groups.get(format).some(question => exposureWeight(question) > 0)
+  ));
+  availableFormats.slice(0, sampleSize).forEach(format => {
+    const question = weightedPick(groups.get(format).filter(item => !selectedIds.has(item.id) && exposureWeight(item) > 0));
+    selected.push(question);
+    selectedIds.add(question.id);
+  });
+
+  while (selected.length < sampleSize) {
+    const remaining = questions.filter(question => !selectedIds.has(question.id) && exposureWeight(question) > 0);
+    if (!remaining.length) break;
+    const question = weightedPick(remaining);
+    selected.push(question);
+    selectedIds.add(question.id);
+  }
+
+  return shuffle(selected);
+}
+
+function markQuestionSeen(question) {
+  if (!session.seenIds.has(question.id)) {
+    const level = stats.exposures[question.id] || 0;
+    stats.exposures[question.id] = Math.min(level + 1, EXPOSURE_WEIGHTS.length - 1);
+    session.seenIds.add(question.id);
+    saveStats();
+  }
 }
 
 function randomizeOptions(question) {
@@ -253,7 +306,7 @@ function startSession(mode, section, week = null) {
   if (mode === "exam") {
     questions = Object.keys(SECTIONS).flatMap(key => {
       const pool = key === "kanji" ? window.KANJI_WEEK_QUESTIONS : bank[key];
-      return balancedSample(pool, key, QUESTIONS_PER_SECTION);
+      return weightedBalancedSample(pool, key, QUESTIONS_PER_SECTION);
     });
     questions = shuffle(questions);
   } else if (mode === "wrong") {
@@ -264,7 +317,7 @@ function startSession(mode, section, week = null) {
     const pool = section === "kanji" && week
       ? window.KANJI_WEEK_QUESTIONS.filter(question => question.week === week)
       : bank[section];
-    questions = balancedSample(pool, section, QUESTIONS_PER_SECTION);
+    questions = weightedBalancedSample(pool, section, QUESTIONS_PER_SECTION);
   }
 
   if (!questions || questions.length === 0) {
@@ -282,6 +335,7 @@ function startSession(mode, section, week = null) {
     week,
     questions,
     answers: {},
+    seenIds: new Set(),
     index: 0,
     startedAt: Date.now(),
     secondsLeft: mode === "exam" ? EXAM_MINUTES * 60 : null,
@@ -328,6 +382,7 @@ function updateTimer() {
 
 function renderQuestion() {
   const question = session.questions[session.index];
+  markQuestionSeen(question);
   const selected = session.answers[question.id];
   const isPractice = session.mode !== "exam";
   document.getElementById("question-counter").textContent = `CÂU ${session.index + 1} / ${session.questions.length}`;
