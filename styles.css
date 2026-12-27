@@ -103,6 +103,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid #bc8056; outline-offs
 .card-arrow { color: #98a097; font-size: 16px; }
 .card-title { margin-top: 14px; font-family: var(--serif); font-size: 19px; font-weight: 600; }
 .card-detail { margin-top: 4px; color: var(--muted); font-size: 10px; }
+.card-types { margin-top: 5px; color: #788177; font-size: 9px; }
 .card-progress { margin-top: auto; padding-top: 13px; display: flex; align-items: center; gap: 8px; }
 .card-range { color: #657269; font-size: 9px; white-space: nowrap; }
 .card-line { height: 2px; flex: 1; border-radius: 2px; background: #e5eae2; }
@@ -126,7 +127,15 @@ button:focus-visible, a:focus-visible { outline: 3px solid #bc8056; outline-offs
 .quiz-meta { display: flex; justify-content: space-between; color: #90958c; font-size: 10px; }
 .question-card { margin-top: 14px; padding: 30px 34px 27px; border: 1px solid var(--line); border-radius: 11px; background: var(--white); }
 .question-source { color: #889188; font-size: 9px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.question-format { width: fit-content; margin-top: 8px; padding: 5px 8px; border-radius: 4px; color: #536c59; background: #edf1e9; font-size: 9px; font-weight: 700; }
 .question-passage { margin: 22px 0 0; padding: 18px 20px; border-left: 3px solid #98ad9c; border-radius: 0 7px 7px 0; color: #38463d; background: #f0f3ec; font-size: 14px; line-height: 2; white-space: pre-line; }
+.word-order-prompt { margin: 18px 0 0; padding: 15px; border: 1px solid #e8e5dd; border-radius: 7px; background: #faf9f5; }
+.word-order-parts { display: flex; flex-wrap: wrap; gap: 7px; }
+.word-order-parts span { padding: 7px 10px; border: 1px solid #e7e3da; border-radius: 5px; color: #45534a; background: #fff; font-size: 11px; }
+.word-order-slots { margin-top: 12px; display: flex; gap: 7px; }
+.word-order-slot { width: 28px; height: 25px; display: grid; place-items: center; border-radius: 4px; color: #8b9087; background: #eeece6; font-size: 9px; }
+.word-order-slot.is-star { color: #fff; background: #a36553; }
+.word-order-hint { display: block; margin-top: 8px; color: #858c83; font-size: 9px; }
 .question-prompt { margin: 20px 0 19px; font-family: var(--serif); font-size: 24px; font-weight: 500; line-height: 1.55; }
 .question-prompt .japanese { font-family: var(--sans); }
 .answer-options { display: grid; gap: 9px; }

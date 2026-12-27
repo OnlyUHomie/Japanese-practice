@@ -7,6 +7,22 @@ const SECTIONS = {
 const STORAGE_KEY = "kotoba-study-progress-v1";
 const EXAM_MINUTES = 45;
 const QUESTIONS_PER_SECTION = 10;
+const FORMAT_LABELS = {
+  "kanji-reading": "Đọc cách đọc",
+  "kanji-writing": "Chọn chữ viết",
+  "kanji-context": "Kanji trong ngữ cảnh",
+  "vocab-context": "Từ trong ngữ cảnh",
+  "vocab-reading": "Đọc từ vựng",
+  "vocab-synonym": "Từ gần nghĩa",
+  "vocab-usage": "Cách dùng từ",
+  "grammar-choice": "Chọn mẫu ngữ pháp",
+  "grammar-order": "Sắp xếp câu ★",
+  "grammar-paragraph": "Ngữ pháp đoạn văn",
+  "reading-short": "Đọc đoạn ngắn",
+  "reading-medium": "Đọc đoạn vừa",
+  "reading-long": "Đọc đoạn dài",
+  "reading-search": "Tìm thông tin"
+};
 const homeScreen = document.getElementById("home-screen");
 const quizScreen = document.getElementById("quiz-screen");
 const resultScreen = document.getElementById("result-screen");
@@ -71,19 +87,66 @@ function sample(items, count) {
   return shuffle(items).slice(0, Math.min(count, items.length));
 }
 
+function questionFormat(question, section) {
+  if (question.format) return question.format;
+  if (question.wordOrder) return "grammar-order";
+  if (section === "kanji") {
+    if (question.prompt.includes("書き") || question.prompt.includes("かんけい")) return "kanji-writing";
+    return question.prompt.includes("意味") || question.prompt.startsWith("Biển ") ? "kanji-context" : "kanji-reading";
+  }
+  if (section === "vocab") {
+    if (question.prompt.includes("読み方")) return "vocab-reading";
+    if (question.prompt.includes("反対") || question.prompt.includes("近い言葉")) return "vocab-synonym";
+    return "vocab-context";
+  }
+  if (section === "grammar") return question.passage ? "grammar-paragraph" : "grammar-choice";
+  if (question.source && /Tờ rơi|Quảng cáo|Thông báo/.test(question.source)) return "reading-search";
+  const length = question.passage ? question.passage.length : 0;
+  return length > 230 ? "reading-long" : length > 125 ? "reading-medium" : "reading-short";
+}
+
+function balancedSample(questions, section, count) {
+  const groups = new Map();
+  questions.forEach(question => {
+    const format = questionFormat(question, section);
+    if (!groups.has(format)) groups.set(format, []);
+    groups.get(format).push(question);
+  });
+  const formats = shuffle([...groups.keys()]);
+  const selected = formats.slice(0, count).map(format => sample(groups.get(format), 1)[0]);
+  const selectedIds = new Set(selected.map(question => question.id));
+  return shuffle([...selected, ...sample(questions.filter(question => !selectedIds.has(question.id)), count - selected.length)]);
+}
+
+function randomizeOptions(question) {
+  const options = shuffle(question.options.map((text, index) => ({ text, index })));
+  return {
+    ...question,
+    options: options.map(option => option.text),
+    answer: options.findIndex(option => option.index === question.answer)
+  };
+}
+
+function updatePoolSizes() {
+  Object.keys(SECTIONS).forEach(section => {
+    const element = document.getElementById(`${section}-pool-size`);
+    if (element) element.textContent = `${window.QUIZ_BANK[section].length} câu`;
+  });
+}
+
 function startSession(mode, section) {
   const bank = window.QUIZ_BANK;
   let questions;
 
   if (mode === "exam") {
-    questions = Object.keys(SECTIONS).flatMap(key => sample(bank[key], QUESTIONS_PER_SECTION));
+    questions = Object.keys(SECTIONS).flatMap(key => balancedSample(bank[key], key, QUESTIONS_PER_SECTION));
     questions = shuffle(questions);
   } else if (mode === "wrong") {
     const wrongIds = new Set(stats.wrongIds);
     questions = Object.keys(SECTIONS).flatMap(key => bank[key].filter(question => wrongIds.has(question.id)));
     questions = shuffle(questions);
   } else {
-    questions = sample(bank[section], QUESTIONS_PER_SECTION);
+    questions = balancedSample(bank[section], section, QUESTIONS_PER_SECTION);
   }
 
   if (!questions || questions.length === 0) {
@@ -93,6 +156,7 @@ function startSession(mode, section) {
     return;
   }
 
+  questions = questions.map(randomizeOptions);
   if (session && session.timerId) window.clearInterval(session.timerId);
   session = {
     mode,
@@ -147,11 +211,37 @@ function renderQuestion() {
   document.getElementById("question-counter").textContent = `CÂU ${session.index + 1} / ${session.questions.length}`;
   document.getElementById("question-section").textContent = SECTIONS[sectionFor(question.id)];
   document.getElementById("question-source").textContent = question.source || "";
+  const format = document.getElementById("question-format");
+  format.textContent = FORMAT_LABELS[questionFormat(question, sectionFor(question.id))] || "Luyện tập";
   document.getElementById("question-prompt").textContent = question.prompt;
 
   const passage = document.getElementById("question-passage");
   passage.textContent = question.passage || "";
   passage.hidden = !question.passage;
+  const orderPrompt = document.getElementById("word-order-prompt");
+  orderPrompt.replaceChildren();
+  orderPrompt.hidden = !question.wordOrder;
+  if (question.wordOrder) {
+    const parts = document.createElement("div");
+    parts.className = "word-order-parts";
+    question.wordOrder.scrambled.forEach(part => {
+      const chip = document.createElement("span");
+      chip.textContent = part;
+      parts.append(chip);
+    });
+    const slots = document.createElement("div");
+    slots.className = "word-order-slots";
+    question.wordOrder.scrambled.forEach((_, index) => {
+      const slot = document.createElement("span");
+      slot.className = index === question.wordOrder.starIndex ? "word-order-slot is-star" : "word-order-slot";
+      slot.textContent = index === question.wordOrder.starIndex ? "★" : String(index + 1);
+      slots.append(slot);
+    });
+    const hint = document.createElement("span");
+    hint.className = "word-order-hint";
+    hint.textContent = "Sắp xếp các cụm từ rồi chọn cụm ở vị trí ★.";
+    orderPrompt.append(parts, slots, hint);
+  }
 
   const options = document.getElementById("answer-options");
   options.replaceChildren();
@@ -325,6 +415,12 @@ function renderResults(correctCount, percentage, timeExpired, unanswered) {
     explanation.className = "review-explanation";
     explanation.textContent = question.explanation;
     item.append(answerText, explanation);
+    if (question.wordOrder) {
+      const orderedSentence = document.createElement("p");
+      orderedSentence.className = "review-explanation";
+      orderedSentence.textContent = `Câu hoàn chỉnh: ${question.wordOrder.answer.join(" ")}`;
+      item.append(orderedSentence);
+    }
     review.append(item);
   });
 }
@@ -354,6 +450,7 @@ document.getElementById("quit-quiz").addEventListener("click", () => {
   resultScreen.hidden = true;
   homeScreen.hidden = false;
   updateHomeStats();
+  updatePoolSizes();
 });
 document.getElementById("home-from-results").addEventListener("click", () => {
   resultScreen.hidden = true;

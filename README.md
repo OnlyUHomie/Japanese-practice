@@ -10,7 +10,9 @@ Web tĩnh, không cần cài đặt hay tài khoản. Mở `index.html` để h�
 - Ngữ pháp: Mimi kara Oboeru N3, cấu trúc 1–54.
 - Doriru: sáu bài đầu theo tiến độ được cung cấp; dùng làm mốc tham khảo cho dạng luyện tập cơ bản.
 
-Câu hỏi và đoạn đọc trên web được viết mới, không chép lại bài tập trong sách. Một đề tổng hợp chọn ngẫu nhiên 10 câu mỗi phần, kéo dài 45 phút. Luyện riêng có giải thích ngay sau khi chọn; đề tổng hợp hiện đáp án sau khi nộp. Có thể ôn lại câu sai, xem điểm theo từng phần và lưu tiến độ trên trình duyệt hiện tại.
+Câu hỏi và đoạn đọc trên web được viết mới, không chép lại bài tập trong sách. Đề tổng hợp kéo dài 45 phút, chọn 10 câu mỗi phần và cố gắng cân bằng nhiều dạng trong mỗi lượt. Các dạng gồm đọc/viết kanji; từ vựng theo ngữ cảnh, đồng nghĩa và cách dùng; chọn mẫu ngữ pháp, sắp xếp câu kiểu vị trí ★, ngữ pháp đoạn văn; đọc ngắn/vừa/dài và tìm thông tin. Luyện riêng có giải thích ngay sau khi chọn; đề tổng hợp hiện đáp án sau khi nộp. Có thể ôn lại câu sai, xem điểm theo từng phần và lưu tiến độ trên trình duyệt hiện tại.
+
+Số câu trong ngân hàng là số câu hỏi tự biên soạn đang có trên web, không phải số từ/kanji trong sách. Phạm vi sách là mốc giới hạn kiến thức; không bao gồm nghe vì chưa có tệp audio trong thư mục. Các câu kanji/từ vựng bổ sung minh họa những dạng đề trong phạm vi N3, không phải danh mục đầy đủ 274 kanji hay 550 từ của sách.
 
 ## Xuất bản
 

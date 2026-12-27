@@ -9,6 +9,7 @@
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%232d5146'/%3E%3Ctext x='50' y='68' font-size='58' text-anchor='middle' fill='white' font-family='sans-serif'%3E語%3C/text%3E%3C/svg%3E">
     <link rel="stylesheet" href="styles.css">
     <script src="questions.js" defer></script>
+    <script src="questions-extra.js" defer></script>
     <script src="app.js" defer></script>
   </head>
   <body>
@@ -58,23 +59,23 @@
           <div class="practice-grid">
             <button class="practice-card card-kanji" data-section="kanji" type="button">
               <span class="card-top"><span class="card-icon" aria-hidden="true">漢</span><span class="card-arrow" aria-hidden="true">↗</span></span>
-              <span class="card-title">Kanji</span><span class="card-detail">Soumatome · tuần 1–5</span>
-              <span class="card-progress"><span class="card-range">Khoảng 274 mục</span><span class="card-line"></span></span>
+              <span class="card-title">Kanji</span><span class="card-detail">Soumatome · tuần 1–5</span><span class="card-types">Đọc · chọn chữ · ngữ cảnh</span>
+              <span class="card-progress"><span class="card-range" id="kanji-pool-size"></span><span class="card-line"></span></span>
             </button>
             <button class="practice-card card-reading" data-section="reading" type="button">
               <span class="card-top"><span class="card-icon" aria-hidden="true">読</span><span class="card-arrow" aria-hidden="true">↗</span></span>
-              <span class="card-title">Đọc hiểu</span><span class="card-detail">Shinkanzen · đến bài 45</span>
-              <span class="card-progress"><span class="card-range">Văn bản tự biên soạn</span><span class="card-line"></span></span>
+              <span class="card-title">Đọc hiểu</span><span class="card-detail">Shinkanzen · đến bài 45</span><span class="card-types">Ngắn · vừa · dài · tìm thông tin</span>
+              <span class="card-progress"><span class="card-range" id="reading-pool-size"></span><span class="card-line"></span></span>
             </button>
             <button class="practice-card card-vocab" data-section="vocab" type="button">
               <span class="card-top"><span class="card-icon" aria-hidden="true">語</span><span class="card-arrow" aria-hidden="true">↗</span></span>
-              <span class="card-title">Từ vựng</span><span class="card-detail">Mimi kara · 550 từ đầu</span>
-              <span class="card-progress"><span class="card-range">Đúng giới hạn đã học</span><span class="card-line"></span></span>
+              <span class="card-title">Từ vựng</span><span class="card-detail">Mimi kara · 550 từ đầu</span><span class="card-types">Ngữ cảnh · đồng nghĩa · cách dùng</span>
+              <span class="card-progress"><span class="card-range" id="vocab-pool-size"></span><span class="card-line"></span></span>
             </button>
             <button class="practice-card card-grammar" data-section="grammar" type="button">
               <span class="card-top"><span class="card-icon" aria-hidden="true">文</span><span class="card-arrow" aria-hidden="true">↗</span></span>
-              <span class="card-title">Ngữ pháp</span><span class="card-detail">Mimi kara · cấu trúc 1–54</span>
-              <span class="card-progress"><span class="card-range">Ví dụ có giải thích</span><span class="card-line"></span></span>
+              <span class="card-title">Ngữ pháp</span><span class="card-detail">Mimi kara · cấu trúc 1–54</span><span class="card-types">Chọn mẫu · xếp câu ★ · điền đoạn</span>
+              <span class="card-progress"><span class="card-range" id="grammar-pool-size"></span><span class="card-line"></span></span>
             </button>
           </div>
         </section>
@@ -96,7 +97,9 @@
         <div class="quiz-meta"><span id="question-counter"></span><span id="question-section"></span></div>
         <article class="question-card">
           <div id="question-source" class="question-source"></div>
+          <div id="question-format" class="question-format"></div>
           <div id="question-passage" class="question-passage" hidden></div>
+          <div id="word-order-prompt" class="word-order-prompt" hidden></div>
           <h1 id="question-prompt" class="question-prompt"></h1>
           <div id="answer-options" class="answer-options"></div>
           <div id="answer-feedback" class="answer-feedback" hidden></div>
