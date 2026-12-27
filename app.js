@@ -450,7 +450,6 @@ document.getElementById("quit-quiz").addEventListener("click", () => {
   resultScreen.hidden = true;
   homeScreen.hidden = false;
   updateHomeStats();
-  updatePoolSizes();
 });
 document.getElementById("home-from-results").addEventListener("click", () => {
   resultScreen.hidden = true;
@@ -463,3 +462,4 @@ document.getElementById("restart-quiz").addEventListener("click", () => {
 });
 
 updateHomeStats();
+updatePoolSizes();
