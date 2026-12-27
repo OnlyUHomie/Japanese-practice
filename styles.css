@@ -189,8 +189,44 @@ button:focus-visible, a:focus-visible { outline: 3px solid #bc8056; outline-offs
 .restart-button { margin-top: 22px; }
 .app-notice { position: fixed; z-index: 10; right: 22px; bottom: 22px; max-width: min(360px, calc(100% - 44px)); padding: 13px 16px; border-radius: 7px; color: white; background: #334a3c; box-shadow: 0 6px 24px rgba(20, 30, 23, .18); font-size: 11px; line-height: 1.6; }
 
+.topbar-actions { display: flex; align-items: center; gap: 22px; }
+.library-link { padding: 9px 12px; border: 1px solid var(--line); border-radius: 7px; color: var(--green); background: var(--white); cursor: pointer; font-size: 11px; font-weight: 700; }
+.library-link span { padding-left: 4px; font-size: 15px; }
+.selection-screen, .library-screen { max-width: 850px; min-height: 75vh; margin: 0 auto; padding: 34px 0 54px; }
+.selection-toolbar { display: flex; align-items: center; justify-content: space-between; }
+.selection-kicker { color: #788177; font-size: 9px; font-weight: 700; letter-spacing: .12em; }
+.selection-heading { margin: 37px 0 24px; }
+.selection-heading .eyebrow { margin-bottom: 9px; }
+.selection-heading h1 { margin: 0; color: var(--ink); font-family: var(--display); font-size: clamp(28px, 4vw, 39px); font-weight: 600; letter-spacing: -.03em; }
+.selection-heading > p:last-child { margin: 10px 0 0; color: #707a71; font-size: 12px; line-height: 1.7; }
+.week-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.week-card { min-height: 155px; padding: 19px; display: flex; flex-direction: column; align-items: flex-start; border: 1px solid var(--line); border-radius: 9px; color: var(--ink); background: var(--white); text-align: left; cursor: pointer; transition: border .18s, transform .18s, box-shadow .18s; }
+.week-card:hover { border-color: #a7b5a8; transform: translateY(-2px); box-shadow: 0 9px 25px rgba(50, 66, 56, .07); }
+.week-card-index { color: #8b958a; font-size: 9px; font-weight: 700; letter-spacing: .14em; }
+.week-card strong { margin-top: 9px; color: var(--green); font-size: 21px; }
+.week-card > span:nth-of-type(2) { margin-top: 3px; color: var(--muted); font-size: 10px; }
+.week-card-action { width: 100%; margin-top: auto; padding-top: 13px; display: flex; justify-content: space-between; color: #52675a; font-size: 10px; font-weight: 600; }
+.week-card-action b { font-size: 15px; font-weight: 400; }
+.library-controls { display: flex; align-items: center; gap: 14px; }
+.library-tabs { padding: 4px; display: flex; gap: 3px; border: 1px solid var(--line); border-radius: 8px; background: #eeece6; }
+.library-tab { min-height: 36px; padding: 0 15px; border: 0; border-radius: 5px; color: #747c73; background: transparent; cursor: pointer; font-size: 11px; font-weight: 600; }
+.library-tab.is-active { color: var(--green); background: var(--white); box-shadow: 0 1px 4px rgba(20, 30, 23, .08); }
+.library-search { min-height: 44px; flex: 1; padding: 0 13px; display: flex; align-items: center; gap: 9px; border: 1px solid var(--line); border-radius: 7px; color: #80877e; background: var(--white); }
+.library-search span { font-size: 19px; }
+.library-search input { width: 100%; border: 0; outline: 0; color: var(--ink); background: transparent; font: inherit; font-size: 11px; }
+.library-summary { margin: 15px 1px 10px; display: flex; justify-content: space-between; gap: 12px; color: #858d83; font-size: 10px; }
+.library-results { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+.library-entry { min-width: 0; padding: 15px 16px; border: 1px solid var(--line); border-radius: 7px; background: var(--white); }
+.library-entry-top { display: flex; align-items: baseline; justify-content: space-between; gap: 9px; }
+.library-entry-top h2 { margin: 0; color: var(--green); font-family: var(--display); font-size: 21px; font-weight: 600; }
+.library-entry-detail { color: #8a9189; font-size: 9px; text-align: right; }
+.library-entry-meaning { margin: 7px 0 0; color: #4c594f; font-size: 11px; line-height: 1.65; }
+.library-entry-example { margin: 7px 0 0; padding-top: 7px; border-top: 1px solid #eeece6; color: #798278; font-size: 10px; line-height: 1.65; overflow-wrap: anywhere; }
+.library-empty { grid-column: 1 / -1; padding: 25px; border: 1px dashed var(--line); border-radius: 7px; color: var(--muted); text-align: center; font-size: 12px; }
+
 @media (max-width: 760px) {
   .topbar { height: 66px; padding: 0 6%; }
+  .topbar-actions { gap: 12px; }
   .page-shell { width: 90%; }
   .hero { min-height: 360px; padding: 42px 7%; grid-template-columns: 1.2fr .8fr; }
   .hero-art { min-height: 245px; }
@@ -205,6 +241,9 @@ button:focus-visible, a:focus-visible { outline: 3px solid #bc8056; outline-offs
 
 @media (max-width: 520px) {
   .topbar-note { font-size: 10px; }
+  .topbar-actions { gap: 8px; }
+  .library-link { padding: 8px; font-size: 10px; }
+  .topbar-note .status-dot { margin-right: 4px; }
   .hero { min-height: auto; padding: 34px 22px 26px; grid-template-columns: 1fr; }
   .hero h1 { font-size: 42px; }
   .hero-description { max-width: 350px; margin-top: 12px; font-size: 12px; }
@@ -219,6 +258,18 @@ button:focus-visible, a:focus-visible { outline: 3px solid #bc8056; outline-offs
   .text-button { margin-left: auto; }
   .section-heading { display: block; }
   .section-heading > p { margin-top: 7px; }
+  .selection-screen, .library-screen { padding-top: 20px; }
+  .selection-heading { margin: 28px 0 18px; }
+  .selection-heading > p:last-child { font-size: 11px; }
+  .week-grid { gap: 8px; }
+  .week-card { min-height: 142px; padding: 14px; }
+  .week-card strong { font-size: 19px; }
+  .week-card > span:nth-of-type(2), .week-card-action { font-size: 9px; }
+  .library-controls { align-items: stretch; flex-direction: column; gap: 9px; }
+  .library-tabs { justify-content: space-between; }
+  .library-tab { flex: 1; padding: 0 8px; }
+  .library-summary { font-size: 9px; }
+  .library-results { grid-template-columns: 1fr; gap: 7px; }
   .practice-grid { gap: 9px; }
   .practice-card { min-height: 155px; padding: 13px; }
   .card-title { font-size: 17px; }

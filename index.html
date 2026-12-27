@@ -10,10 +10,11 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=vietnamese-font-1">
+    <link rel="stylesheet" href="styles.css?v=study-library-1">
     <script src="questions.js" defer></script>
     <script src="questions-extra.js" defer></script>
-    <script src="app.js?v=pool-counts-1" defer></script>
+    <script src="study-list.js?v=study-library-1" defer></script>
+    <script src="app.js?v=study-library-1" defer></script>
   </head>
   <body>
     <header class="topbar">
@@ -21,7 +22,10 @@
         <span class="brand-mark" aria-hidden="true">語</span>
         <span class="brand-name">ことば<span>NHẬT NGỮ MỖI NGÀY</span></span>
       </a>
-      <div class="topbar-note"><span class="status-dot"></span> Ôn đúng phần đã học</div>
+      <div class="topbar-actions">
+        <button id="open-library" class="library-link" type="button">Tra cứu <span aria-hidden="true">⌕</span></button>
+        <div class="topbar-note"><span class="status-dot"></span> Ôn đúng phần đã học</div>
+      </div>
     </header>
 
     <main id="app" class="page-shell">
@@ -88,6 +92,27 @@
           <p><strong>Đúng phạm vi, không học lan man.</strong> Câu hỏi được biên soạn mới theo các mốc bạn cung cấp. Kết quả và câu sai chỉ lưu trên trình duyệt đang dùng.</p>
           <span class="scope-label">CÁ NHÂN HÓA</span>
         </aside>
+      </section>
+
+      <section id="kanji-week-screen" class="selection-screen" hidden>
+        <div class="selection-toolbar"><button id="home-from-weeks" class="back-button" type="button">← Trang chủ</button><span class="selection-kicker">KANJI · SOUMATOME</span></div>
+        <div class="selection-heading"><p class="eyebrow">CHỌN PHẠM VI ÔN TẬP</p><h1>Hôm nay ôn tuần nào?</h1><p>Mỗi lượt rút ngẫu nhiên 10 câu, chỉ từ Kanji của tuần đã chọn.</p></div>
+        <div id="kanji-week-grid" class="week-grid"></div>
+      </section>
+
+      <section id="library-screen" class="library-screen" hidden>
+        <div class="selection-toolbar"><button id="home-from-library" class="back-button" type="button">← Trang chủ</button><span class="selection-kicker">SỔ TAY TRA CỨU</span></div>
+        <div class="selection-heading"><p class="eyebrow">ÔN TẬP NHANH</p><h1>Tra cứu kiến thức</h1><p>Tìm Kanji, từ vựng và cấu trúc đã có trong bộ ôn tập.</p></div>
+        <div class="library-controls">
+          <div id="library-tabs" class="library-tabs" role="tablist" aria-label="Loại kiến thức">
+            <button class="library-tab is-active" type="button" role="tab" aria-selected="true" data-library="kanji">Kanji</button>
+            <button class="library-tab" type="button" role="tab" aria-selected="false" data-library="vocab">Từ vựng</button>
+            <button class="library-tab" type="button" role="tab" aria-selected="false" data-library="grammar">Ngữ pháp</button>
+          </div>
+          <label class="library-search"><span aria-hidden="true">⌕</span><input id="library-search" type="search" autocomplete="off" placeholder="Tìm chữ, cách đọc hoặc nghĩa..." aria-label="Tìm trong sổ tay"></label>
+        </div>
+        <div class="library-summary"><span id="library-count"></span><span id="library-scope"></span></div>
+        <div id="library-results" class="library-results" aria-live="polite"></div>
       </section>
 
       <section id="quiz-screen" class="quiz-screen" hidden>

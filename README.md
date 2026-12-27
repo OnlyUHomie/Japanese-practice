@@ -12,7 +12,9 @@ Web tĩnh, không cần cài đặt hay tài khoản. Mở `index.html` để h�
 
 Câu hỏi và đoạn đọc trên web được viết mới, không chép lại bài tập trong sách. Đề tổng hợp kéo dài 45 phút, chọn 10 câu mỗi phần và cố gắng cân bằng nhiều dạng trong mỗi lượt. Các dạng gồm đọc/viết kanji; từ vựng theo ngữ cảnh, đồng nghĩa và cách dùng; chọn mẫu ngữ pháp, sắp xếp câu kiểu vị trí ★, ngữ pháp đoạn văn; đọc ngắn/vừa/dài và tìm thông tin. Luyện riêng có giải thích ngay sau khi chọn; đề tổng hợp hiện đáp án sau khi nộp. Có thể ôn lại câu sai, xem điểm theo từng phần và lưu tiến độ trên trình duyệt hiện tại.
 
-Số câu trong ngân hàng là số câu hỏi tự biên soạn đang có trên web, không phải số từ/kanji trong sách. Phạm vi sách là mốc giới hạn kiến thức; không bao gồm nghe vì chưa có tệp audio trong thư mục. Các câu kanji/từ vựng bổ sung minh họa những dạng đề trong phạm vi N3, không phải danh mục đầy đủ 274 kanji hay 550 từ của sách.
+Kanji có thể luyện riêng theo tuần; mỗi lượt chọn ngẫu nhiên 10 câu trong tuần đó. Sổ tay tra cứu có tìm kiếm Kanji, từ vựng và ngữ pháp. Hiện sổ tay nhập 81 mục Kanji từ tuần 1–5, từ vựng được rút từ ngân hàng câu hỏi, và 54 cấu trúc ngữ pháp. Đây chưa phải danh mục đầy đủ khoảng 274 Kanji hoặc 550 từ vựng trong sách; con số hiện trên sổ tay là số mục đã nhập thực tế. Câu hỏi Kanji cũ không gắn tuần vẫn được giữ để tương thích với tiến độ câu sai đã lưu, nhưng đề mới và luyện theo tuần chỉ dùng ngân hàng Kanji có tuần rõ ràng.
+
+Không bao gồm nghe vì thư mục chưa có tệp audio. Các mốc sách giới hạn nội dung; mọi đoạn đọc và câu hỏi trên web được biên soạn mới.
 
 ## Xuất bản
 

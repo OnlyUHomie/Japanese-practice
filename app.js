@@ -26,10 +26,13 @@ const FORMAT_LABELS = {
 const homeScreen = document.getElementById("home-screen");
 const quizScreen = document.getElementById("quiz-screen");
 const resultScreen = document.getElementById("result-screen");
+const kanjiWeekScreen = document.getElementById("kanji-week-screen");
+const libraryScreen = document.getElementById("library-screen");
 const notice = document.getElementById("app-notice");
 let noticeTimer;
 let stats = readStats();
 let session = null;
+let activeLibrary = "kanji";
 
 function freshStats() {
   return { sessions: 0, bestExam: 0, wrongIds: [] };
@@ -130,23 +133,138 @@ function randomizeOptions(question) {
 function updatePoolSizes() {
   Object.keys(SECTIONS).forEach(section => {
     const element = document.getElementById(`${section}-pool-size`);
-    if (element) element.textContent = `${window.QUIZ_BANK[section].length} câu`;
+    const count = section === "kanji" ? window.KANJI_WEEK_QUESTIONS.length : window.QUIZ_BANK[section].length;
+    if (element) element.textContent = `${count} câu`;
   });
 }
 
-function startSession(mode, section) {
+function renderKanjiWeeks() {
+  const grid = document.getElementById("kanji-week-grid");
+  grid.replaceChildren();
+  for (let week = 1; week <= 5; week += 1) {
+    const entries = window.KANJI_STUDY_LIST.filter(entry => entry.week === week);
+    const questions = window.KANJI_WEEK_QUESTIONS.filter(question => question.week === week);
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "week-card";
+    button.dataset.week = String(week);
+    button.innerHTML = `<span class="week-card-index">WEEK 0${week}</span><strong>Tuần ${week}</strong><span>${entries.length} Kanji · ${questions.length} câu hỏi</span><span class="week-card-action">Ôn 10 câu ngẫu nhiên <b aria-hidden="true">↗</b></span>`;
+    grid.append(button);
+  }
+}
+
+function showHome() {
+  quizScreen.hidden = true;
+  resultScreen.hidden = true;
+  kanjiWeekScreen.hidden = true;
+  libraryScreen.hidden = true;
+  homeScreen.hidden = false;
+  updateHomeStats();
+}
+
+function showKanjiWeeks() {
+  homeScreen.hidden = true;
+  quizScreen.hidden = true;
+  resultScreen.hidden = true;
+  libraryScreen.hidden = true;
+  kanjiWeekScreen.hidden = false;
+  renderKanjiWeeks();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function showLibrary(category = activeLibrary) {
+  activeLibrary = category;
+  homeScreen.hidden = true;
+  quizScreen.hidden = true;
+  resultScreen.hidden = true;
+  kanjiWeekScreen.hidden = true;
+  libraryScreen.hidden = false;
+  document.querySelectorAll(".library-tab").forEach(button => {
+    const selected = button.dataset.library === activeLibrary;
+    button.classList.toggle("is-active", selected);
+    button.setAttribute("aria-selected", String(selected));
+  });
+  renderLibrary();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function normalizeSearch(value) {
+  return value.toLocaleLowerCase("vi").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+}
+
+function renderLibrary() {
+  const entries = window.STUDY_LISTS[activeLibrary];
+  const query = normalizeSearch(document.getElementById("library-search").value.trim());
+  const filtered = entries.filter(entry => normalizeSearch(Object.values(entry).join(" ")).includes(query));
+  const results = document.getElementById("library-results");
+  results.replaceChildren();
+  document.getElementById("library-count").textContent = `${filtered.length} / ${entries.length} mục`;
+  document.getElementById("library-scope").textContent = activeLibrary === "kanji"
+    ? `${entries.length} mục đã nhập · phạm vi sách khoảng 274`
+    : activeLibrary === "vocab"
+      ? `${entries.length} từ đã nhập · phạm vi 550 từ đầu`
+      : `${entries.length} cấu trúc · phạm vi 1–54`;
+
+  if (!filtered.length) {
+    const empty = document.createElement("p");
+    empty.className = "library-empty";
+    empty.textContent = "Không tìm thấy mục phù hợp. Thử từ khóa khác nhé.";
+    results.append(empty);
+    return;
+  }
+
+  filtered.forEach(entry => {
+    const card = document.createElement("article");
+    card.className = "library-entry";
+    const top = document.createElement("div");
+    top.className = "library-entry-top";
+    const title = document.createElement("h2");
+    title.textContent = activeLibrary === "kanji" ? entry.kanji : entry.term;
+    top.append(title);
+    const detail = document.createElement("span");
+    detail.className = "library-entry-detail";
+    detail.textContent = activeLibrary === "kanji"
+      ? `${entry.reading} · Hán Việt: ${entry.hanViet} · Tuần ${entry.week}`
+      : activeLibrary === "vocab"
+        ? entry.reading
+        : entry.source || "Ngữ pháp";
+    top.append(detail);
+    card.append(top);
+
+    const meaning = document.createElement("p");
+    meaning.className = "library-entry-meaning";
+    meaning.textContent = entry.meaning;
+    card.append(meaning);
+
+    const example = document.createElement("p");
+    example.className = "library-entry-example";
+    if (activeLibrary === "kanji") example.textContent = `Ví dụ: ${entry.word}（${entry.wordReading}） — ${entry.wordMeaning}`;
+    else if (activeLibrary === "vocab") example.textContent = entry.example;
+    else example.textContent = `Câu minh họa (${entry.form}): ${entry.example}`;
+    card.append(example);
+    results.append(card);
+  });
+}
+
+function startSession(mode, section, week = null) {
   const bank = window.QUIZ_BANK;
   let questions;
 
   if (mode === "exam") {
-    questions = Object.keys(SECTIONS).flatMap(key => balancedSample(bank[key], key, QUESTIONS_PER_SECTION));
+    questions = Object.keys(SECTIONS).flatMap(key => {
+      const pool = key === "kanji" ? window.KANJI_WEEK_QUESTIONS : bank[key];
+      return balancedSample(pool, key, QUESTIONS_PER_SECTION);
+    });
     questions = shuffle(questions);
   } else if (mode === "wrong") {
     const wrongIds = new Set(stats.wrongIds);
     questions = Object.keys(SECTIONS).flatMap(key => bank[key].filter(question => wrongIds.has(question.id)));
     questions = shuffle(questions);
   } else {
-    questions = balancedSample(bank[section], section, QUESTIONS_PER_SECTION);
+    const pool = section === "kanji" && week
+      ? window.KANJI_WEEK_QUESTIONS.filter(question => question.week === week)
+      : bank[section];
+    questions = balancedSample(pool, section, QUESTIONS_PER_SECTION);
   }
 
   if (!questions || questions.length === 0) {
@@ -161,6 +279,7 @@ function startSession(mode, section) {
   session = {
     mode,
     section: section || null,
+    week,
     questions,
     answers: {},
     index: 0,
@@ -170,9 +289,11 @@ function startSession(mode, section) {
   };
 
   homeScreen.hidden = true;
+  kanjiWeekScreen.hidden = true;
+  libraryScreen.hidden = true;
   resultScreen.hidden = true;
   quizScreen.hidden = false;
-  document.getElementById("quiz-mode-label").textContent = modeLabel(mode, section);
+  document.getElementById("quiz-mode-label").textContent = modeLabel(mode, section, week);
   document.getElementById("quiz-timer").hidden = mode !== "exam";
   document.getElementById("finish-quiz").hidden = mode !== "exam";
   document.getElementById("next-question").hidden = false;
@@ -186,9 +307,10 @@ function startSession(mode, section) {
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-function modeLabel(mode, section) {
+function modeLabel(mode, section, week) {
   if (mode === "exam") return "ĐỀ TỔNG HỢP · 45 PHÚT";
   if (mode === "wrong") return "ÔN LẠI CÂU SAI";
+  if (section === "kanji" && week) return `LUYỆN RIÊNG · KANJI · TUẦN ${week}`;
   return `LUYỆN RIÊNG · ${SECTIONS[section].toUpperCase()}`;
 }
 
@@ -341,7 +463,7 @@ function finishSession(timeExpired) {
 }
 
 function renderResults(correctCount, percentage, timeExpired, unanswered) {
-  document.getElementById("result-mode-label").textContent = modeLabel(session.mode, session.section);
+  document.getElementById("result-mode-label").textContent = modeLabel(session.mode, session.section, session.week);
   const summary = document.getElementById("result-summary");
   const headline = percentage >= 80 ? "Nền tảng rất vững!" : percentage >= 60 ? "Bạn đang tiến bộ." : "Cùng xem lại phần cần củng cố.";
   const detail = timeExpired
@@ -433,8 +555,22 @@ function escapeHtml(value) {
 
 document.getElementById("start-exam").addEventListener("click", () => startSession("exam"));
 document.querySelectorAll("[data-section]").forEach(button => {
-  button.addEventListener("click", () => startSession("practice", button.dataset.section));
+  button.addEventListener("click", () => {
+    if (button.dataset.section === "kanji") showKanjiWeeks();
+    else startSession("practice", button.dataset.section);
+  });
 });
+document.getElementById("kanji-week-grid").addEventListener("click", event => {
+  const button = event.target.closest("[data-week]");
+  if (button) startSession("practice", "kanji", Number(button.dataset.week));
+});
+document.getElementById("home-from-weeks").addEventListener("click", showHome);
+document.getElementById("open-library").addEventListener("click", () => showLibrary());
+document.getElementById("home-from-library").addEventListener("click", showHome);
+document.querySelectorAll(".library-tab").forEach(button => {
+  button.addEventListener("click", () => showLibrary(button.dataset.library));
+});
+document.getElementById("library-search").addEventListener("input", renderLibrary);
 document.getElementById("review-wrong").addEventListener("click", () => startSession("wrong"));
 document.getElementById("previous-question").addEventListener("click", () => moveQuestion(-1));
 document.getElementById("next-question").addEventListener("click", () => {
@@ -446,19 +582,14 @@ document.getElementById("quit-quiz").addEventListener("click", () => {
   if (Object.keys(session.answers).length && !window.confirm("Thoát bây giờ? Tiến độ của lượt này sẽ không được ghi.")) return;
   if (session.timerId) window.clearInterval(session.timerId);
   session = null;
-  quizScreen.hidden = true;
-  resultScreen.hidden = true;
-  homeScreen.hidden = false;
-  updateHomeStats();
+  showHome();
 });
 document.getElementById("home-from-results").addEventListener("click", () => {
-  resultScreen.hidden = true;
-  homeScreen.hidden = false;
-  updateHomeStats();
+  showHome();
 });
 document.getElementById("restart-quiz").addEventListener("click", () => {
-  const { mode, section } = session;
-  startSession(mode, section);
+  const { mode, section, week } = session;
+  startSession(mode, section, week);
 });
 
 updateHomeStats();
