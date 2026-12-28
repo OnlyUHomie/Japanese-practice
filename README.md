@@ -14,7 +14,7 @@ Câu hỏi và đoạn đọc trên web được viết mới, không chép lạ
 
 Kanji có thể luyện riêng theo tuần; mỗi lượt chọn ngẫu nhiên 10 câu trong tuần đó. Câu đã gặp giảm trọng số chọn qua các mức 100%, 60%, 30%, 0%; khi số câu còn khả dụng không đủ cho lượt 10 câu, vòng câu hỏi của phần đó được làm mới để tiếp tục đủ đề và tránh lặp trong cùng lượt. Lịch sử mức gặp lưu trong localStorage trên trình duyệt này.
 
-Sổ tay tra cứu có tìm kiếm Kanji, từ vựng và ngữ pháp. Hiện sổ tay nhập 81 mục Kanji từ tuần 1–5, từ vựng được rút từ ngân hàng câu hỏi, và 54 cấu trúc ngữ pháp. Đây chưa phải danh mục đầy đủ khoảng 274 Kanji hoặc 550 từ vựng trong sách; con số hiện trên sổ tay là số mục đã nhập thực tế. Câu hỏi Kanji cũ không gắn tuần vẫn được giữ để tương thích với tiến độ câu sai đã lưu, nhưng đề mới và luyện theo tuần chỉ dùng ngân hàng Kanji có tuần rõ ràng.
+Sổ tay tra cứu có tìm kiếm Kanji, từ vựng và ngữ pháp. Hiện sổ tay nhập 274 mục Kanji từ tuần 1–5, từ vựng được rút từ ngân hàng câu hỏi, và 54 cấu trúc ngữ pháp. Mục Kanji đã được nhập theo đúng mốc 274 từ bạn đã học. Câu hỏi Kanji cũ không gắn tuần vẫn được giữ để tương thích với tiến độ câu sai đã lưu, nhưng đề mới và luyện theo tuần chỉ dùng ngân hàng Kanji có tuần rõ ràng.
 
 Không bao gồm nghe vì thư mục chưa có tệp audio. Các mốc sách giới hạn nội dung; mọi đoạn đọc và câu hỏi trên web được biên soạn mới.
 

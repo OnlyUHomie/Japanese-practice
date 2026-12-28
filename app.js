@@ -276,8 +276,11 @@ function renderLibrary() {
     top.append(title);
     const detail = document.createElement("span");
     detail.className = "library-entry-detail";
+    const readings = activeLibrary === "kanji" && Array.isArray(entry.readings)
+      ? entry.readings.join(" · ")
+      : entry.reading;
     detail.textContent = activeLibrary === "kanji"
-      ? `${entry.reading} · Hán Việt: ${entry.hanViet} · Tuần ${entry.week}`
+      ? `${readings} · Hán Việt: ${entry.hanViet} · Tuần ${entry.week}`
       : activeLibrary === "vocab"
         ? entry.reading
         : entry.source || "Ngữ pháp";
