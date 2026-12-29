@@ -255,7 +255,7 @@ function renderLibrary() {
   document.getElementById("library-scope").textContent = activeLibrary === "kanji"
     ? `${entries.length} mục đã nhập · phạm vi sách khoảng 274`
     : activeLibrary === "vocab"
-      ? `${entries.length} từ đã nhập · phạm vi 550 từ đầu`
+      ? `${entries.length} từ đã nhập · gồm 261 mục bổ sung OCR + JMdict`
       : `${entries.length} cấu trúc · phạm vi 1–54`;
 
   if (!filtered.length) {
